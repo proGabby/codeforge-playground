@@ -3488,8 +3488,8 @@ func (m *HealthMonitor) Evaluate(notifier Notifier) {
         difficultyLabel: 'Level 4: Application',
         type: 'syntax',
         concept: 'split-join',
-        instructions: 'Split `"a,b,c"` with `strings.Split(str, ",")`. Join with `strings.Join(parts, "-")`. Print result.',
-        starterCode: `package main\n\nimport (\n    "fmt"\n    "strings"\n)\n\nfunc main() {\n    csv := "apple,banana,orange"\n    // Split csv by comma using strings.Split, join with " - " using strings.Join, and print\n}`,
+        instructions: 'Split `str` (`"a,b,c"`) on `","` with `strings.Split(str, ",")`, join the parts with `"-"` using `strings.Join(parts, "-")`, and print the result.',
+        starterCode: `package main\n\nimport (\n    "fmt"\n    "strings"\n)\n\nfunc main() {\n    str := "a,b,c"\n    // Split str by "," using strings.Split, join with "-" using strings.Join, and print\n    \n}`,
         expectedBehavior: 'Prints "a-b-c".',
         testCases: [{ id: 't1', input: '', expectedOutput: 'a-b-c\n' }],
         hints: [
