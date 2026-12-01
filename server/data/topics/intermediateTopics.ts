@@ -3566,13 +3566,13 @@ func (m *HealthMonitor) Evaluate(notifier Notifier) {
         difficultyLabel: 'Level 5: Combination',
         type: 'syntax',
         concept: 'crypto-sha256',
-        instructions: 'Compute SHA-256 hash `hash := sha256.Sum256([]byte("secret"))`. Format with `fmt.Sprintf("%x", hash)`. Print hash prefix.',
-        starterCode: `package main\n\nimport (\n    "crypto/sha256"\n    "fmt"\n)\n\nfunc main() {\n    data := "secret"\n    // Compute SHA-256 hash using sha256.Sum256 and print formatted hex with %x\n}`,
-        expectedBehavior: 'Prints first 4 hex bytes of SHA-256 hash.',
+        instructions: 'Compute the SHA-256 hash of `data` using `hash := sha256.Sum256([]byte(data))`, format the first 4 bytes (`hash[:4]`) as hex with `fmt.Sprintf("%x", hash[:4])`, and print it.',
+        starterCode: `package main\n\nimport (\n    "crypto/sha256"\n    "fmt"\n)\n\nfunc main() {\n    data := "secret"\n    // Compute hash := sha256.Sum256([]byte(data)) and print the first 4 bytes in hex (%x)\n    \n}`,
+        expectedBehavior: 'Prints first 4 bytes (8 hex characters) of the SHA-256 hash: "2bb80d53".',
         testCases: [{ id: 't1', input: '', expectedOutput: '2bb80d53\n' }],
         hints: [
-          { level: 1, text: '`sha256.Sum256` computes 32-byte SHA-256 checksum array.' },
-          { level: 2, text: 'Format as hex string using `%x` verb.' },
+          { level: 1, text: '`sha256.Sum256([]byte(data))` returns a `[32]byte` SHA-256 digest.' },
+          { level: 2, text: 'Slice the first 4 bytes with `hash[:4]` and format as hex using `fmt.Sprintf("%x", hash[:4])`.' },
           { level: 3, text: 'Prints "2bb80d53".' },
         ],
         explanation: {
