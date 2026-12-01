@@ -3517,7 +3517,7 @@ func (m *HealthMonitor) Evaluate(notifier Notifier) {
         type: 'syntax',
         concept: 'sort-package',
         instructions: 'Sort integer slice `nums := []int{4, 1, 3, 2}` in-place using `sort.Ints(nums)`. Print `nums`.',
-        starterCode: `package main\n\nimport (\n    "fmt"\n    "sort"\n)\n\nfunc main() {\n    nums := []int{5, 2, 8, 1, 9}\n    // Sort nums using sort.Ints and print nums\n}`,
+        starterCode: `package main\n\nimport (\n    "fmt"\n    "sort"\n)\n\nfunc main() {\n    nums := []int{4, 1, 3, 2}\n    // Sort nums using sort.Ints and print nums\n    \n}`,
         expectedBehavior: 'Prints [1 2 3 4].',
         testCases: [{ id: 't1', input: '', expectedOutput: '[1 2 3 4]\n' }],
         hints: [
