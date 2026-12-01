@@ -3541,8 +3541,8 @@ func (m *HealthMonitor) Evaluate(notifier Notifier) {
         difficultyLabel: 'Level 4: Application',
         type: 'syntax',
         concept: 'base64-encode',
-        instructions: 'Encode string `"Go"` to base64 using `base64.StdEncoding.EncodeToString([]byte("Go"))`. Print result.',
-        starterCode: `package main\n\nimport (\n    "encoding/base64"\n    "fmt"\n)\n\nfunc main() {\n    data := "Hello, Base64!"\n    // Encode data to base64 using base64.StdEncoding.EncodeToString and print\n}`,
+        instructions: 'Encode `data` (`"Go"`) to base64 using `base64.StdEncoding.EncodeToString([]byte(data))` and print the result.',
+        starterCode: `package main\n\nimport (\n    "encoding/base64"\n    "fmt"\n)\n\nfunc main() {\n    data := "Go"\n    // Encode data to base64 using base64.StdEncoding.EncodeToString([]byte(data)) and print\n    \n}`,
         expectedBehavior: 'Prints "R28=".',
         testCases: [{ id: 't1', input: '', expectedOutput: 'R28=\n' }],
         hints: [
