@@ -4,6 +4,7 @@ import { getDbClient } from './db';
 import { initSchema } from './schema';
 import { UserStore } from './userStore';
 import { SubmissionStore } from './submissionStore';
+import { LessonReadmeStore, CachedLessonReadme } from './lessonReadmeStore';
 
 export class TursoStore {
   public static getClient(): Client {
@@ -80,9 +81,27 @@ export class TursoStore {
     const email = this.normalizeEmail(rawEmail);
     return SubmissionStore.getAllSolutions(this.getClient(), email);
   }
+
+  public static async getLessonReadme(exerciseId: string): Promise<CachedLessonReadme | null> {
+    await this.init();
+    return LessonReadmeStore.getReadme(this.getClient(), exerciseId);
+  }
+
+  public static async saveLessonReadme(params: {
+    exerciseId: string;
+    languageId: string;
+    title: string;
+    content: string;
+    wordCount: number;
+    source?: string;
+  }): Promise<boolean> {
+    await this.init();
+    return LessonReadmeStore.saveReadme(this.getClient(), params);
+  }
 }
 
 export { getDbClient } from './db';
 export { initSchema } from './schema';
 export { UserStore } from './userStore';
 export { SubmissionStore } from './submissionStore';
+export { LessonReadmeStore } from './lessonReadmeStore';
