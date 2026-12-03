@@ -3,6 +3,7 @@ import { ArrowUp, BookOpen, Lightbulb, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { splitMentorParagraphs, parseMentorParagraph } from '../../utils/mentorFormatting';
 import { LessonReadmeModal } from './LessonReadmeModal';
+import { DiscussionPanel } from './DiscussionPanel';
 
 /** Renders plain text with inline `backtick` spans styled as code pills. */
 function renderInlineCode(text: string): React.ReactNode {
@@ -38,6 +39,7 @@ export const RightDrawer: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'concept' | 'discussion'>('concept');
   const [questionInput, setQuestionInput] = useState('');
   const [isReadmeOpen, setIsReadmeOpen] = useState(false);
+  const [discussionCount, setDiscussionCount] = useState<number>(0);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
   // Check if we are currently in failure or compiler error state
@@ -46,6 +48,10 @@ export const RightDrawer: React.FC = () => {
     Boolean(submissionResult && !submissionResult.success) ||
     Boolean(submissionResult?.testDetails?.some((t) => !t.passed));
   const hasFailed = isCompilerError || isTestFailure;
+
+  useEffect(() => {
+    setDiscussionCount(0);
+  }, [activeExercise?.id]);
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -102,12 +108,17 @@ export const RightDrawer: React.FC = () => {
         </button>
         <button
           onClick={() => setActiveTab('discussion')}
-          className={`text-xs font-semibold pb-1 transition-all cursor-pointer ${activeTab === 'discussion'
+          className={`text-xs font-semibold pb-1 transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'discussion'
             ? 'text-[#F2F4F8] border-b-2 border-[#3B82F6]'
             : 'text-[#737F94] hover:text-[#99A3B5]'
             }`}
         >
-          Discussion
+          <span>Discussion</span>
+          {discussionCount > 0 && (
+            <span className="px-1.5 py-0.2 rounded-full bg-[#182133] text-[#93C5FD] font-mono text-[10px]">
+              {discussionCount}
+            </span>
+          )}
         </button>
       </div>
 
@@ -115,16 +126,12 @@ export const RightDrawer: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar text-xs">
         {activeTab === 'discussion' ? (
           /* Discussion View */
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#F2F4F8]">Community Discussion</h3>
-            <p className="text-xs text-[#99A3B5] leading-relaxed">
-              Have questions about <span className="text-[#F2F4F8] font-medium">{topicTitleClean}</span> or
-              idiomatic patterns? Share thoughts with fellow learners.
-            </p>
-            <div className="p-3 bg-[#121620] rounded-[10px] text-xs text-[#737F94]">
-              No comments yet on {activeExercise?.title || 'this lesson'}. Be the first to start a discussion!
-            </div>
-          </div>
+          <DiscussionPanel
+            exerciseId={activeExercise?.id || ''}
+            exerciseTitle={activeExercise?.title || 'this lesson'}
+            topicTitle={topicTitleClean}
+            onCountChange={setDiscussionCount}
+          />
         ) : (
           <>
             {/* Top Section: Concept */}
