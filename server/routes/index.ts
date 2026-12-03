@@ -4,6 +4,7 @@ import { codeRouter } from './codeRoutes';
 import { userRouter } from './userRoutes';
 import { mentorRouter } from './mentorRoutes';
 import { quizRouter } from './quizRoutes';
+import { discussionRouter } from './discussionRoutes';
 
 export const apiRouter = Router();
 
@@ -12,6 +13,7 @@ apiRouter.use(codeRouter);
 apiRouter.use(userRouter);
 apiRouter.use(mentorRouter);
 apiRouter.use(quizRouter);
+apiRouter.use(discussionRouter);
 
-export { curriculumRouter, codeRouter, userRouter, mentorRouter, quizRouter };
+export { curriculumRouter, codeRouter, userRouter, mentorRouter, quizRouter, discussionRouter };
 
