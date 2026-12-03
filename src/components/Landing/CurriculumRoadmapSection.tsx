@@ -16,29 +16,29 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
       step: '01',
       title: 'Foundations',
       desc: 'Types, control flow, functions',
-      status: '7 topics',
+      status: '7 topics · Beginner',
       statusType: 'completed',
     },
     {
       step: '02',
       title: 'Data structures',
-      desc: 'Slices, maps, structs',
-      status: 'In progress · 4 / 10',
+      desc: 'Slices, maps, structs, interfaces',
+      status: '10 topics · Core',
       statusType: 'active',
     },
     {
       step: '03',
       title: 'Concurrency',
-      desc: 'Goroutines and channels',
-      status: 'Up next',
+      desc: 'Goroutines, channels, select',
+      status: '6 topics · Intermediate',
       statusType: 'upcoming',
     },
     {
       step: '04',
       title: 'Build & ship',
-      desc: 'Testing, APIs, production',
-      status: 'Locked',
-      statusType: 'locked',
+      desc: 'Stdlib, testing, generics',
+      status: '4 topics · Production',
+      statusType: 'upcoming',
     },
   ];
 
@@ -47,29 +47,29 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
       step: '01',
       title: 'Foundations',
       desc: 'Variables, loops, control flow',
-      status: '6 topics',
+      status: '4 topics · Beginner',
       statusType: 'completed',
     },
     {
       step: '02',
       title: 'Collections',
       desc: 'Lists, dicts, tuples, sets',
-      status: 'In progress · 3 / 6',
+      status: '3 topics · Core',
       statusType: 'active',
     },
     {
       step: '03',
       title: 'OOP & Idioms',
       desc: 'Classes, comprehensions, lambdas',
-      status: 'Up next',
+      status: '3 topics · Intermediate',
       statusType: 'upcoming',
     },
     {
       step: '04',
       title: 'Modern Python',
       desc: 'Type hints, decorators, generators',
-      status: 'Locked',
-      statusType: 'locked',
+      status: '2 topics · Production',
+      statusType: 'upcoming',
     },
   ];
 
@@ -78,29 +78,29 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
       step: '01',
       title: 'Foundations',
       desc: 'Variables, scope, operators, closures',
-      status: '3 topics',
+      status: '2 topics · Beginner',
       statusType: 'completed',
     },
     {
       step: '02',
       title: 'Collections & Idioms',
       desc: 'map, filter, reduce & immutability',
-      status: 'In progress · 1 / 3',
+      status: '2 topics · Core',
       statusType: 'active',
     },
     {
       step: '03',
       title: 'Objects & ES6+',
       desc: 'Destructuring, rest/spread, shorthand',
-      status: 'Up next',
+      status: '1 topic · Intermediate',
       statusType: 'upcoming',
     },
     {
       step: '04',
       title: 'Async JavaScript',
       desc: 'Promises, async/await, event loop',
-      status: 'Locked',
-      statusType: 'locked',
+      status: '1 topic · Production',
+      statusType: 'upcoming',
     },
   ];
 
@@ -109,49 +109,49 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
       step: '01',
       title: 'Type Foundations',
       desc: 'Static typing, annotations & inference',
-      status: '3 topics',
+      status: '2 topics · Beginner',
       statusType: 'completed',
     },
     {
       step: '02',
       title: 'Interfaces & Unions',
       desc: 'Structural contracts & narrowing',
-      status: 'In progress · 1 / 3',
+      status: '2 topics · Core',
       statusType: 'active',
     },
     {
       step: '03',
       title: 'Generics & Utility Types',
       desc: 'Type parameters, Partial, Pick, Record',
-      status: 'Up next',
+      status: '1 topic · Intermediate',
       statusType: 'upcoming',
     },
     {
       step: '04',
       title: 'Tuples & Advanced Types',
       desc: 'Fixed-length arrays & type assertions',
-      status: 'Locked',
-      statusType: 'locked',
+      status: '1 topic · Production',
+      statusType: 'upcoming',
     },
   ];
 
   const currentCards =
-  activeLang === 'typescript'
-    ? tsCards
-    : activeLang === 'javascript'
-      ? jsCards
-      : activeLang === 'python'
-        ? pythonCards
-        : goCards;
+    activeLang === 'typescript'
+      ? tsCards
+      : activeLang === 'javascript'
+        ? jsCards
+        : activeLang === 'python'
+          ? pythonCards
+          : goCards;
 
   const langDisplayName =
-  activeLang === 'typescript'
-    ? 'TypeScript'
-    : activeLang === 'javascript'
-      ? 'JavaScript'
-      : activeLang === 'python'
-        ? 'Python'
-        : 'Go';
+    activeLang === 'typescript'
+      ? 'TypeScript'
+      : activeLang === 'javascript'
+        ? 'JavaScript'
+        : activeLang === 'python'
+          ? 'Python'
+          : 'Go';
 
   return (
     <section id="curriculum" className="py-16 px-4 sm:px-6 max-w-6xl mx-auto">
@@ -194,8 +194,8 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
           <button
             onClick={() => setActiveLang('javascript')}
             className={`px-3 py-1 rounded-[8px] transition-all cursor-pointer ${activeLang === 'javascript'
-                ? 'bg-[#1E2536] text-[#F2F4F8] font-semibold'
-                : 'text-[#99A3B5] hover:text-[#F2F4F8]'
+              ? 'bg-[#1E2536] text-[#F2F4F8] font-semibold'
+              : 'text-[#99A3B5] hover:text-[#F2F4F8]'
               }`}
           >
             JavaScript
@@ -215,51 +215,51 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
       {/* 4 Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {currentCards.map((c, i) => (
-                  <div
-                    key={i}
-                    onClick={() => onEnterPlayground(activeLang)}
-                    className={`rounded-[10px] p-5 flex flex-col justify-between transition-all cursor-pointer duration-200 ${c.statusType === 'active'
-                      ? 'bg-[#121620] ring-1 ring-[#3B82F6]/60 shadow-sm shadow-[#3B82F6]/10'
-                      : 'bg-[#121620] hover:bg-[#151A26]'
-                      }`}
-                  >
-                    <div>
-                      <span
-                        className={`text-xs font-mono font-semibold ${c.statusType === 'active'
-                          ? 'text-[#3B82F6] px-1.5 py-0.5 rounded bg-[#3B82F6]/15'
-                          : 'text-[#737F94]'
-                          }`}
-                      >
-                        {c.step}
-                      </span>
-                      <h3 className="text-sm font-bold text-[#F2F4F8] mt-3.5 tracking-tight">
-                        {c.title}
-                      </h3>
-                      <p className="text-xs text-[#99A3B5] mt-1 leading-relaxed">
-                        {c.desc}
-                      </p>
-                    </div>
+          <div
+            key={i}
+            onClick={() => onEnterPlayground(activeLang)}
+            className={`rounded-[10px] p-5 flex flex-col justify-between transition-all cursor-pointer duration-200 ${c.statusType === 'active'
+              ? 'bg-[#151A26] hover:bg-[#181D2A]'
+              : 'bg-[#121620] hover:bg-[#151A26]'
+              }`}
+          >
+            <div>
+              <span
+                className={`text-xs font-mono font-semibold ${c.statusType === 'active'
+                  ? 'text-[#3B82F6] px-1.5 py-0.5 rounded bg-[#3B82F6]/15'
+                  : 'text-[#737F94]'
+                  }`}
+              >
+                {c.step}
+              </span>
+              <h3 className="text-sm font-bold text-[#F2F4F8] mt-3.5 tracking-tight">
+                {c.title}
+              </h3>
+              <p className="text-xs text-[#99A3B5] mt-1 leading-relaxed">
+                {c.desc}
+              </p>
+            </div>
 
-                      <div className="mt-8 pt-2">
-                        {c.statusType === 'completed' && (
-                          <div className="flex items-center space-x-1.5 text-xs text-[#737F94] font-medium">
-                            <Check className="w-3.5 h-3.5 text-[#737F94]" />
-                            <span>{c.status}</span>
-                          </div>
+            <div className="mt-8 pt-2">
+              {c.statusType === 'completed' && (
+                <div className="flex items-center space-x-1.5 text-xs text-[#737F94] font-medium">
+                  <Check className="w-3.5 h-3.5 text-[#737F94]" />
+                  <span>{c.status}</span>
+                </div>
               )}
-                      {c.statusType === 'active' && (
-                        <span className="text-xs font-medium text-[#3B82F6]">
-                          {c.status}
-                        </span>
-                      )}
-                      {(c.statusType === 'upcoming' || c.statusType === 'locked') && (
-                        <span className="text-xs text-[#737F94]">
-                          {c.status}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
+              {c.statusType === 'active' && (
+                <span className="text-xs font-medium text-[#3B82F6]">
+                  {c.status}
+                </span>
+              )}
+              {(c.statusType === 'upcoming' || c.statusType === 'locked') && (
+                <span className="text-xs text-[#737F94]">
+                  {c.status}
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Bottom Summary Bar */}
@@ -270,8 +270,8 @@ export const CurriculumRoadmapSection: React.FC<CurriculumRoadmapSectionProps> =
             : activeLang === 'javascript'
               ? '6 topics · 18 milestone questions · Node.js runtime'
               : activeLang === 'python'
-          ? '12 topics · 36 milestone questions · Python 3 runtime'
-            : '27 topics · 81 milestone questions · Go 1.22 runtime'}
+                ? '12 topics · 36 milestone questions · Python 3 runtime'
+                : '27 topics · 81 milestone questions · Go 1.22 runtime'}
         </span>
         <button
           onClick={() => onEnterPlayground(activeLang)}

@@ -14,17 +14,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section className="relative pt-16 sm:pt-20 pb-16 px-4 sm:px-6 max-w-6xl mx-auto flex flex-col items-center text-center">
       {/* Top Subtle Pill Tag */}
       <div className="inline-flex items-center px-3 py-1 rounded-[10px] bg-[#121620] text-[11px] font-mono text-[#99A3B5] mb-6 select-none">
-        <span>Go 1.22 & Python 3.12</span>
+        <span>Go · Python · JavaScript · TypeScript</span>
       </div>
 
       {/* Main Hero Headline */}
       <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#F2F4F8] max-w-3xl leading-[1.15]">
-        Master systems and scripting through compiler execution.
+        Stop watching tutorials. Write real code that compiles and sticks.
       </h1>
 
       {/* Hero Subtitle */}
-      <p className="mt-4 sm:mt-5 text-sm sm:text-base text-[#99A3B5] max-w-xl leading-relaxed font-normal">
-        Less watching. More building. Learn Go and Python in a real sandbox, with precise feedback and a mentor that helps you think.
+      <p className="mt-4 sm:mt-5 text-sm sm:text-base text-[#99A3B5] max-w-2xl leading-relaxed font-normal">
+        Master Go, Python, JavaScript, and TypeScript in a real sandbox, an AI mentor and system design quizzes.
       </p>
 
       {/* Action Buttons */}
@@ -45,8 +45,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </button>
       </div>
 
-      <p className="mt-3.5 text-[11px] text-[#737F94] font-normal">
-        No setup file restrictions. Instant execution in your browser.
+      <p className="mt-4 text-[11px] font-mono text-[#737F94] tracking-wide">
+        4 Languages · 200+ Hands-on Exercises · Real Test Runners · Free, Zero Setup
       </p>
 
       {/* Hero Preview Interactive Graphic (Vector-Sharp & High-Res) */}

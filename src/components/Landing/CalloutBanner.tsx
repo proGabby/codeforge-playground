@@ -11,10 +11,10 @@ export const CalloutBanner: React.FC<CalloutBannerProps> = ({ onOpenEmailModal }
       <div className="bg-[#121620] rounded-[10px] p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
           <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#F2F4F8] tracking-tight">
-            Your next skill starts with one line.
+            Your next engineering breakthrough starts with one line.
           </h2>
           <p className="text-xs sm:text-sm text-[#99A3B5] mt-1.5 font-normal">
-            Open the playground. Run your first program. Build from there.
+            Zero setup, no credit card, no video fluff. Open the sandbox, pass real tests, and sync your progress anywhere.
           </p>
         </div>
 
