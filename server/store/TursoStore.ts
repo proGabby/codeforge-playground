@@ -5,6 +5,7 @@ import { initSchema } from './schema';
 import { UserStore } from './userStore';
 import { SubmissionStore } from './submissionStore';
 import { LessonReadmeStore, CachedLessonReadme } from './lessonReadmeStore';
+import { DiscussionStore, DiscussionComment } from './discussionStore';
 
 export class TursoStore {
   public static getClient(): Client {
@@ -98,6 +99,44 @@ export class TursoStore {
     await this.init();
     return LessonReadmeStore.saveReadme(this.getClient(), params);
   }
+
+  public static async getDiscussionComments(
+    exerciseId: string,
+    viewerEmail?: string | null
+  ): Promise<DiscussionComment[]> {
+    await this.init();
+    return DiscussionStore.getComments(this.getClient(), exerciseId, viewerEmail);
+  }
+
+  public static async addDiscussionComment(params: {
+    exerciseId: string;
+    parentId?: number | null;
+    email: string;
+    body: string;
+    isSpoiler?: boolean;
+  }): Promise<DiscussionComment> {
+    await this.init();
+    const email = this.normalizeEmail(params.email);
+    return DiscussionStore.addComment(this.getClient(), { ...params, email });
+  }
+
+  public static async toggleDiscussionVote(params: {
+    commentId: number;
+    email: string;
+  }): Promise<{ upvotes: number; hasUpvoted: boolean } | null> {
+    await this.init();
+    const email = this.normalizeEmail(params.email);
+    return DiscussionStore.toggleVote(this.getClient(), { commentId: params.commentId, email });
+  }
+
+  public static async deleteDiscussionComment(params: {
+    commentId: number;
+    email: string;
+  }): Promise<boolean> {
+    await this.init();
+    const email = this.normalizeEmail(params.email);
+    return DiscussionStore.deleteComment(this.getClient(), { commentId: params.commentId, email });
+  }
 }
 
 export { getDbClient } from './db';
@@ -105,3 +144,4 @@ export { initSchema } from './schema';
 export { UserStore } from './userStore';
 export { SubmissionStore } from './submissionStore';
 export { LessonReadmeStore } from './lessonReadmeStore';
+export { DiscussionStore } from './discussionStore';
