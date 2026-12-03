@@ -93,6 +93,34 @@ export async function initSchema(client: Client): Promise<void> {
       );
     `);
 
+    await client.execute(`
+      CREATE TABLE IF NOT EXISTS lesson_comments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        exercise_id TEXT NOT NULL,
+        parent_id INTEGER,
+        author_email TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        body TEXT NOT NULL,
+        is_spoiler INTEGER DEFAULT 0,
+        upvotes INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await client.execute(`
+      CREATE INDEX IF NOT EXISTS idx_lesson_comments_exercise
+      ON lesson_comments (exercise_id, created_at);
+    `);
+
+    await client.execute(`
+      CREATE TABLE IF NOT EXISTS lesson_comment_votes (
+        comment_id INTEGER NOT NULL,
+        email TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (comment_id, email)
+      );
+    `);
+
     console.log('[TursoStore] Database schema verified and ready.');
   })();
 
