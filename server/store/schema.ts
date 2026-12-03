@@ -81,6 +81,18 @@ export async function initSchema(client: Client): Promise<void> {
       );
     `);
 
+    await client.execute(`
+      CREATE TABLE IF NOT EXISTS lesson_readmes (
+        exercise_id TEXT PRIMARY KEY,
+        language_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        word_count INTEGER DEFAULT 0,
+        source TEXT DEFAULT 'gemini',
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     console.log('[TursoStore] Database schema verified and ready.');
   })();
 
