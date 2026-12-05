@@ -3604,10 +3604,14 @@ func (m *HealthMonitor) Evaluate(notifier Notifier) {
         difficultyLabel: 'Level 4: Application',
         type: 'syntax',
         concept: 'unit-test',
-        instructions: 'Write test function `TestAdd(t *testing.T)` checking `if add(2, 3) != 5 { t.Errorf(...) }`.',
-        starterCode: `package main\n\nimport (\n    "fmt"\n    "testing"\n)\n\nfunc Add(a, b int) int {\n    return a + b\n}\n\nfunc TestAdd(t *testing.T) {\n    // Test Add(2, 3); call t.Errorf if result != 5\n}\n\nfunc main() {\n    fmt.Println("Test pattern ready")\n}`,
-        expectedBehavior: 'Prints "Test Runner Ready".',
-        testCases: [{ id: 't1', input: '', expectedOutput: 'Test Runner Ready\n' }],
+        instructions: 'In `main_test.go`, complete `TestAdd(t *testing.T)` by calling `Add(2, 3)` and calling `t.Errorf(...)` if the result is not `5`.',
+        starterCode: `package main\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {\n    // Call Add(2, 3) and call t.Errorf if result != 5\n    \n}`,
+        starterFiles: {
+          'main.go': `package main\n\nfunc Add(a, b int) int {\n    return a + b\n}`,
+          'main_test.go': `package main\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {\n    // Call Add(2, 3) and call t.Errorf if result != 5\n    \n}`,
+        },
+        expectedBehavior: 'Runs `go test -v` and passes `TestAdd`.',
+        testCases: [{ id: 't1', input: '', expectedOutput: 'PASS', description: 'go test -v TestAdd' }],
         hints: [
           { level: 1, text: 'Test functions must start with `Test<Name>` signature `func TestXxx(t *testing.T)`.' },
           { level: 2, text: '`t.Errorf` logs failure without stopping test execution.' },

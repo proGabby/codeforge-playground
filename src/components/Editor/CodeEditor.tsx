@@ -40,7 +40,10 @@ export const CodeEditor: React.FC = () => {
 
   // Generate synthetic test file content if not already in files
   useEffect(() => {
-    if (!files[testFileName]) {
+    const hasExistingTestFile = Object.keys(files || {}).some((f) =>
+      f.endsWith('_test.go') || f.endsWith('.test.ts') || f.endsWith('.test.js') || f.startsWith('test_')
+    );
+    if (!files[testFileName] && !hasExistingTestFile) {
       const isGo = !isPy;
       let generatedTest = '';
       if (isGo) {
