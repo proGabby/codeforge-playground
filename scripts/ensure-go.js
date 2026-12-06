@@ -20,27 +20,43 @@ export function warmupCache(binPath) {
   const warmupSrc = `package main
 import (
   "bufio"
+  "bytes"
+  "context"
   "crypto/sha256"
   "encoding/base64"
   "encoding/json"
+  "errors"
   "fmt"
+  "io"
   "math"
+  "net/http"
+  "net/http/httptest"
   "os"
+  "regexp"
   "sort"
   "strconv"
   "strings"
   "sync"
+  "sync/atomic"
   "testing"
   "time"
 )
 func main() {
   _ = fmt.Sprintf("%v %v %v %v", strings.ToUpper("codeforge"), strconv.Itoa(1), math.Pi, time.Now())
   _ = bufio.NewReader(os.Stdin)
+  _ = bytes.NewBuffer(nil)
+  _ = context.Background()
+  _ = errors.New("")
+  _ = io.Discard
   _ = sort.Ints
   _ = sha256.Sum256
   _ = base64.StdEncoding
   _ = json.Marshal
+  _ = http.StatusOK
+  _ = httptest.NewRecorder
+  _ = regexp.MustCompile("")
   _ = sync.Mutex{}
+  var _ atomic.Value
   var _ *testing.T
 }
 `;
