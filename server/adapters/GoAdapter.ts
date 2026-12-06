@@ -69,6 +69,7 @@ export class GoAdapter implements LanguageAdapter {
     fs.writeFileSync(path.join(tmpDir, 'go.mod'), 'module playground\n\ngo 1.22\n');
 
     let hasTestFiles = false;
+    let combinedTestContent = '';
 
     if (typeof codeOrFiles === 'string') {
       fs.writeFileSync(path.join(tmpDir, 'main.go'), codeOrFiles);
@@ -87,6 +88,7 @@ export class GoAdapter implements LanguageAdapter {
         }
         if (safeName.endsWith('_test.go')) {
           hasTestFiles = true;
+          combinedTestContent += '\n' + text;
         }
         fs.writeFileSync(path.join(tmpDir, safeName), text);
       }
@@ -110,9 +112,15 @@ export class GoAdapter implements LanguageAdapter {
       try { fs.mkdirSync(gopathDir, { recursive: true }); } catch { }
     }
 
-    // Determine execution command: 'go test -p 1 -v ./...' whenever real *_test.go files are present
+    // Determine execution command: 'go test' when real *_test.go files are present (including benchmarks)
+    const strippedTestContent = combinedTestContent
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    const hasBenchmark = /\bfunc\s+Benchmark\w*\s*\(/.test(strippedTestContent);
     const command = hasTestFiles
-      ? `"${goCmd}" test -p 1 -v ./...`
+      ? hasBenchmark
+        ? `"${goCmd}" test -p 1 -v -bench=. -benchtime=10ms ./...`
+        : `"${goCmd}" test -p 1 -v ./...`
       : `"${goCmd}" run -p 1 .`;
 
     const execEnv: NodeJS.ProcessEnv = {
@@ -242,8 +250,21 @@ export class GoAdapter implements LanguageAdapter {
       };
     }
 
-    // Real go test runner verification for unit-test exercises
-    if (exerciseConcept === 'unit-test') {
+    // Real go test runner verification for go-testing exercises
+    const GO_TEST_CONCEPTS = new Set([
+      'unit-test',
+      'table-driven-tests',
+      'subtests',
+      'fatal-vs-error',
+      'benchmark-signature',
+      'reset-timer',
+      't-parallel',
+      't-helper',
+      'fuzz-testing',
+      'test-main',
+    ]);
+
+    if (exerciseConcept && GO_TEST_CONCEPTS.has(exerciseConcept)) {
       const rawTestContent =
         typeof codeOrFiles === 'object'
           ? Object.entries(codeOrFiles)
@@ -257,27 +278,133 @@ export class GoAdapter implements LanguageAdapter {
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\/\/.*$/gm, '');
 
-      const ranTest = /--- PASS:\s+TestAdd\b/.test(execResult.stdout);
-      const callsAdd = /\bAdd\s*\(\s*2\s*,\s*3\s*\)/.test(testFileContent);
-      const reportsError = /\bt\.(?:Errorf|Error|Fatalf|Fatal)\b/.test(testFileContent);
+      let passed = false;
+      let whatHappened = 'Go test exercise is incomplete.';
+      let whyItHappened = 'Your test did not satisfy the exercise requirements.';
+      let howToFix = 'Complete the test function in `main_test.go` and run `go test`.';
 
-      const passed = ranTest && callsAdd && reportsError;
-      if (!passed) {
-        let whatHappened = 'Unit test `TestAdd` is incomplete.';
-        let whyItHappened = 'A valid Go unit test must run via `go test`, call `Add(2, 3)`, and report failures with `t.Errorf`.';
-        let howToFix = 'Inside `TestAdd(t *testing.T)` in `main_test.go`, check `if got := Add(2, 3); got != 5 { t.Errorf("got %d, want 5", got) }`.';
-
-        if (!ranTest) {
-          whatHappened = '`TestAdd` did not run in `go test -v`.';
-          whyItHappened = 'Go test functions must live in a `*_test.go` file and be named `func TestAdd(t *testing.T)`.';
-        } else if (!callsAdd) {
-          whatHappened = '`TestAdd` did not call `Add(2, 3)`.';
-          whyItHappened = 'Your test passed only because it did not call `Add(2, 3)` to verify its return value.';
-        } else if (!reportsError) {
-          whatHappened = '`TestAdd` is missing a `t.Errorf` assertion.';
-          whyItHappened = 'Without calling `t.Errorf` (or `t.Fatalf`) when the result is wrong, the test can never catch a bug.';
+      switch (exerciseConcept) {
+        case 'unit-test': {
+          const ranTest = /--- PASS:\s+TestAdd\b/.test(execResult.stdout);
+          const callsAdd = /\bAdd\s*\(\s*2\s*,\s*3\s*\)/.test(testFileContent);
+          const reportsError = /\bt\.(?:Errorf|Error|Fatalf|Fatal)\b/.test(testFileContent);
+          passed = ranTest && callsAdd && reportsError;
+          if (!ranTest) {
+            whatHappened = '`TestAdd` did not run in `go test -v`.';
+            whyItHappened = 'Go test functions must live in a `*_test.go` file and be named `func TestAdd(t *testing.T)`.';
+          } else if (!callsAdd) {
+            whatHappened = '`TestAdd` did not call `Add(2, 3)`.';
+            whyItHappened = 'Your test passed only because it did not call `Add(2, 3)` to verify its return value.';
+          } else if (!reportsError) {
+            whatHappened = '`TestAdd` is missing a `t.Errorf` assertion.';
+            whyItHappened = 'Without calling `t.Errorf` (or `t.Fatalf`) when the result is wrong, the test can never catch a bug.';
+          }
+          howToFix = 'Inside `TestAdd(t *testing.T)` in `main_test.go`, check `if got := Add(2, 3); got != 5 { t.Errorf("got %d, want 5", got) }`.';
+          break;
         }
+        case 'table-driven-tests': {
+          const ranTest = /--- PASS:\s+TestMultiply\b/.test(execResult.stdout);
+          const hasTable = /\[\]\s*struct\b/.test(testFileContent);
+          const callsMultiply = /\bMultiply\s*\(/.test(testFileContent);
+          const reportsError = /\bt\.(?:Errorf|Error|Fatalf|Fatal)\b/.test(testFileContent);
+          passed = ranTest && hasTable && callsMultiply && reportsError;
+          if (!ranTest) whatHappened = '`TestMultiply` did not pass in `go test -v`.';
+          else if (!hasTable) whatHappened = 'Missing table slice (`[]struct{ ... }`).';
+          else if (!callsMultiply) whatHappened = '`TestMultiply` did not call `Multiply(...)` inside the loop.';
+          else if (!reportsError) whatHappened = '`TestMultiply` is missing `t.Errorf` check.';
+          howToFix = 'Define `tests := []struct{ a, b, want int }{{2, 3, 6}, ...}` and loop over it calling `Multiply(tc.a, tc.b)`.';
+          break;
+        }
+        case 'subtests': {
+          const ranSubtest = /--- PASS:\s+TestSubtests\/\S+/.test(execResult.stdout);
+          const usesTRun = /\bt\.Run\s*\(/.test(testFileContent);
+          passed = ranSubtest && usesTRun;
+          if (!usesTRun || !ranSubtest) {
+            whatHappened = 'No `t.Run` subtest executed in `TestSubtests`.';
+            whyItHappened = 'Subtests must be launched with `t.Run("name", func(t *testing.T) { ... })`.';
+            howToFix = 'Inside `TestSubtests`, call `t.Run("add", func(t *testing.T) { if Add(1, 2) != 3 { t.Errorf("...") } })`.';
+          }
+          break;
+        }
+        case 'fatal-vs-error': {
+          const ranTest = /--- PASS:\s+TestFailureModes\b/.test(execResult.stdout);
+          const usesFatalf = /\bt\.Fatalf?\b/.test(testFileContent);
+          const usesErrorf = /\bt\.Errorf?\b/.test(testFileContent);
+          passed = ranTest && usesFatalf && usesErrorf;
+          if (!usesFatalf || !usesErrorf) {
+            whatHappened = 'Both `t.Fatalf` and `t.Errorf` must be demonstrated in `TestFailureModes`.';
+            whyItHappened = 'Include guarded `t.Fatalf(...)` and `t.Errorf(...)` calls inside `TestFailureModes` so the test passes while demonstrating both.';
+            howToFix = 'Check valid conditions with `if ... { t.Fatalf(...) }` and `if ... { t.Errorf(...) }`.';
+          }
+          break;
+        }
+        case 'benchmark-signature': {
+          const ranBench = /\bBenchmarkFibonacci\b/.test(execResult.stdout) && /\bPASS\b/.test(execResult.stdout);
+          const hasLoop = /\bb\.N\b/.test(testFileContent);
+          const callsFib = /\bFibonacci\s*\(/.test(testFileContent);
+          passed = ranBench && hasLoop && callsFib;
+          if (!ranBench) whatHappened = '`BenchmarkFibonacci(b *testing.B)` did not run.';
+          else if (!hasLoop) whatHappened = 'Benchmark loop must iterate `b.N` times.';
+          else if (!callsFib) whatHappened = 'Call `Fibonacci(...)` inside the benchmark loop.';
+          howToFix = 'Write `func BenchmarkFibonacci(b *testing.B) { for i := 0; i < b.N; i++ { Fibonacci(10) } }`.';
+          break;
+        }
+        case 'reset-timer': {
+          const ranBench = /\bBenchmarkWithSetup\b/.test(execResult.stdout) && /\bPASS\b/.test(execResult.stdout);
+          const hasReset = /\bb\.ResetTimer\s*\(\s*\)/.test(testFileContent);
+          const hasLoop = /\bb\.N\b/.test(testFileContent);
+          passed = ranBench && hasReset && hasLoop;
+          if (!hasReset) whatHappened = 'Missing `b.ResetTimer()` call before the benchmark loop.';
+          else if (!hasLoop) whatHappened = 'Benchmark loop must iterate `b.N` times.';
+          howToFix = 'Perform setup, call `b.ResetTimer()`, then run `for i := 0; i < b.N; i++ { _ = data[0] }`.';
+          break;
+        }
+        case 't-parallel': {
+          const ranTest = /--- PASS:\s+TestParallel\b/.test(execResult.stdout);
+          const usesParallel = /\bt\.Parallel\s*\(\s*\)/.test(testFileContent);
+          passed = ranTest && usesParallel;
+          if (!usesParallel) {
+            whatHappened = 'Missing `t.Parallel()` call in `TestParallel`.';
+            howToFix = 'Call `t.Parallel()` at the top of `TestParallel(t *testing.T)`.';
+          }
+          break;
+        }
+        case 't-helper': {
+          const ranTest = /--- PASS:\s+Test\w+\b/.test(execResult.stdout);
+          const usesHelper = /\bt\.Helper\s*\(\s*\)/.test(testFileContent);
+          const usesErrorf = /\bt\.(?:Errorf|Error|Fatalf|Fatal)\b/.test(testFileContent);
+          passed = ranTest && usesHelper && usesErrorf;
+          if (!usesHelper) whatHappened = 'Missing `t.Helper()` inside `assertEqual`.';
+          else if (!usesErrorf) whatHappened = 'Call `t.Errorf` inside `assertEqual` when `got != want`.';
+          else if (!ranTest) whatHappened = 'Ensure `TestWithHelper(t *testing.T)` calls `assertEqual(t, 4, 4)` and passes.';
+          howToFix = 'Add `t.Helper()` and `if got != want { t.Errorf("got %d, want %d", got, want) }` inside `assertEqual`.';
+          break;
+        }
+        case 'fuzz-testing': {
+          const ranFuzz = /--- PASS:\s+FuzzReverse\b/.test(execResult.stdout);
+          const hasAdd = /\bf\.Add\s*\(/.test(testFileContent);
+          const hasFuzz = /\bf\.Fuzz\s*\(/.test(testFileContent);
+          passed = ranFuzz && hasAdd && hasFuzz;
+          if (!hasAdd || !hasFuzz) {
+            whatHappened = '`FuzzReverse` must call `f.Add(...)` and `f.Fuzz(...)`.';
+            howToFix = 'Seed with `f.Add("hello")` and run `f.Fuzz(func(t *testing.T, orig string) { ... })`.';
+          }
+          break;
+        }
+        case 'test-main': {
+          const ranTest = /--- PASS:\s+Test\w+\b/.test(execResult.stdout);
+          const hasTestMain = /\bfunc\s+TestMain\s*\(\s*\w+\s+\*testing\.M\s*\)/.test(testFileContent);
+          const callsRun = /\bm\.Run\s*\(\s*\)/.test(testFileContent) && /\bos\.Exit\s*\(/.test(testFileContent);
+          passed = ranTest && hasTestMain && callsRun;
+          if (!hasTestMain || !callsRun) {
+            whatHappened = '`TestMain(m *testing.M)` must call `os.Exit(m.Run())`.';
+            howToFix = 'Implement `func TestMain(m *testing.M) { os.Exit(m.Run()) }`.';
+          }
+          break;
+        }
+      }
 
+      if (!passed) {
         return {
           success: false,
           execution: execResult,
@@ -285,12 +412,12 @@ export class GoAdapter implements LanguageAdapter {
           totalTestCount: 1,
           testDetails: [
             {
-              testId: 'go-test-1',
+              testId: exerciseConcept,
               passed: false,
               input: '',
-              expected: '--- PASS: TestAdd (calling Add(2, 3) and checking with t.Errorf)',
-              actual: execResult.stdout.trim() || 'TestAdd incomplete',
-              description: 'go test -v TestAdd',
+              expected: `go test -v passes ${exerciseConcept} requirements`,
+              actual: execResult.stdout.trim() || whatHappened,
+              description: `go test -v (${exerciseConcept})`,
             },
           ],
           correction: {
@@ -298,11 +425,7 @@ export class GoAdapter implements LanguageAdapter {
             whatHappened,
             whyItHappened,
             howToFix,
-            graduatedHints: [
-              'Open `main_test.go` and implement `func TestAdd(t *testing.T)`.',
-              'Call `got := Add(2, 3)` and compare `got != 5`.',
-              'If it does not match, call `t.Errorf("Add(2, 3) = %d; want 5", got)`.',
-            ],
+            graduatedHints: [whatHappened, howToFix],
           },
           bestPractices,
         };
@@ -315,17 +438,17 @@ export class GoAdapter implements LanguageAdapter {
         totalTestCount: 1,
         testDetails: [
           {
-            testId: 'go-test-1',
+            testId: exerciseConcept,
             passed: true,
             input: '',
-            expected: '--- PASS: TestAdd',
+            expected: 'go test -v PASS',
             actual: execResult.stdout.trim(),
-            description: 'go test -v TestAdd',
+            description: `go test -v (${exerciseConcept})`,
           },
         ],
         bestPractices,
-        codeQualityNotes: ['Executed real `go test -v` test runner.', 'Verified `Add(2, 3)` with `t.Errorf` assertion.'],
-        conceptsLearned: ['Go Unit Testing (`testing.T`)', '`go test -v` Runner'],
+        codeQualityNotes: ['Executed real `go test -v` test runner.'],
+        conceptsLearned: [`Go Testing (${exerciseConcept})`],
       };
     }
 
