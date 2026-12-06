@@ -110,28 +110,33 @@ export class GoAdapter implements LanguageAdapter {
       try { fs.mkdirSync(gopathDir, { recursive: true }); } catch { }
     }
 
-    // Determine execution command: 'go test -v ./...' whenever real *_test.go files are present
+    // Determine execution command: 'go test -p 1 -v ./...' whenever real *_test.go files are present
     const command = hasTestFiles
-      ? `"${goCmd}" test -v ./...`
-      : `"${goCmd}" run .`;
+      ? `"${goCmd}" test -p 1 -v ./...`
+      : `"${goCmd}" run -p 1 .`;
+
+    const execEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      GOCACHE: cacheDir,
+      GOPATH: gopathDir,
+      CGO_ENABLED: '0',
+      GOPROXY: 'off',
+      GOMAXPROCS: '1',
+      PATH: `${goBinDir}:${process.env.PATH || ''}`,
+    };
+    if (path.isAbsolute(goCmd)) {
+      execEnv.GOROOT = goRootDir;
+    }
 
     return new Promise((resolve) => {
-      // Run with 25000ms timeout for throttled cloud environments
+      // Run with 45000ms timeout and -p 1 to avoid memory/CPU thrashing on free cloud instances
       const child = exec(
         command,
         {
           cwd: tmpDir,
-          timeout: 25000,
+          timeout: 45000,
           maxBuffer: 1024 * 1024,
-          env: {
-            ...process.env,
-            GOROOT: goRootDir,
-            GOCACHE: cacheDir,
-            GOPATH: gopathDir,
-            CGO_ENABLED: '0',
-            GOPROXY: 'off',
-            PATH: `${goBinDir}:${process.env.PATH || ''}`,
-          },
+          env: execEnv,
         },
         (error, stdout, stderr) => {
           const duration = Date.now() - startTime;

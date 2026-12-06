@@ -20,18 +20,28 @@ export function warmupCache(binPath) {
   const warmupSrc = `package main
 import (
   "bufio"
+  "crypto/sha256"
+  "encoding/base64"
+  "encoding/json"
   "fmt"
   "math"
   "os"
   "sort"
   "strconv"
   "strings"
+  "sync"
+  "testing"
   "time"
 )
 func main() {
   _ = fmt.Sprintf("%v %v %v %v", strings.ToUpper("codeforge"), strconv.Itoa(1), math.Pi, time.Now())
   _ = bufio.NewReader(os.Stdin)
   _ = sort.Ints
+  _ = sha256.Sum256
+  _ = base64.StdEncoding
+  _ = json.Marshal
+  _ = sync.Mutex{}
+  var _ *testing.T
 }
 `;
   const warmupFile = path.join(projectRoot, 'warmup_runner.go');
@@ -39,7 +49,7 @@ func main() {
 
   console.log('[CodeForge] Pre-compiling Go standard library into .gocache/...');
   try {
-    const isCustomGo = fs.existsSync(goDir);
+    const isCustomGo = binPath === goBin;
     const env = {
       ...process.env,
       GOCACHE: gocacheDir,
@@ -51,7 +61,7 @@ func main() {
       env.PATH = `${path.join(goDir, 'bin')}:${process.env.PATH || ''}`;
     }
 
-    execSync(`"${binPath}" run warmup_runner.go`, { cwd: projectRoot, env, stdio: 'inherit' });
+    execSync(`"${binPath}" run -p 1 warmup_runner.go`, { cwd: projectRoot, env, stdio: 'inherit' });
     console.log('[CodeForge] Go standard library pre-compiled and cached successfully!');
   } catch (err) {
     console.warn('[CodeForge] Note on cache warmup:', err.message);
